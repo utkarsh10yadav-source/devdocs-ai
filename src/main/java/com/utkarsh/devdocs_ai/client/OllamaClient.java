@@ -2,6 +2,7 @@ package com.utkarsh.devdocs_ai.client;
 
 import com.utkarsh.devdocs_ai.dto.OllamaGenerateRequest;
 import com.utkarsh.devdocs_ai.dto.OllamaGenerateResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -10,17 +11,22 @@ public class OllamaClient {
 
     private final RestClient restClient;
 
-    public OllamaClient(RestClient.Builder restClientBuilder) {
+    private final String model;
+
+    public OllamaClient(RestClient.Builder restClientBuilder,
+                        @Value("${ollama.base-url}") String baseUrl,
+                        @Value("${ollama.model}") String model) {
         this.restClient = restClientBuilder
-                .baseUrl("http://localhost:11434")
+                .baseUrl(baseUrl)
                 .build();
+        this.model = model;
     }
 
     public String generate(String prompt) {
 
         OllamaGenerateRequest request =
                 new OllamaGenerateRequest(
-                        "qwen2.5:1.5b",
+                        model,
                         prompt,
                         false
                 );
